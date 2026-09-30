@@ -44,6 +44,22 @@ elif [ -f "$WIFI_UC" ]; then
 	#sed -i "s/encryption='.*'/encryption='psk2+ccmp'/g" $WIFI_UC
 fi
 
+# Only the personalized Fork Auto Build installs these first-boot settings.
+if [[ "${GITHUB_WORKFLOW:-}" == "Fork Auto Build" ]]; then
+	if [[ -z "$WRT_PW" || "$WRT_PW" == "无" ]]; then
+		echo "The personalized build requires a root password" >&2
+		exit 1
+	fi
+	ROOT_PASSWORD_HASH=$(openssl passwd -6 "$WRT_PW") || exit 1
+	mkdir -p ./files/etc/uci-defaults
+	{
+		printf '#!/bin/sh\n'
+		printf 'WIFI_PASSWORD=%q\nROOT_PASSWORD_HASH=%q\n' "$WRT_WORD" "$ROOT_PASSWORD_HASH"
+		cat "$GITHUB_WORKSPACE/Scripts/Athena-Defaults.sh"
+	} > ./files/etc/uci-defaults/99-athena-personal-defaults
+	chmod 0755 ./files/etc/uci-defaults/99-athena-personal-defaults
+fi
+
 CFG_FILE="./package/base-files/files/bin/config_generate"
 #修改默认IP地址
 sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" "$CFG_FILE"

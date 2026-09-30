@@ -53,10 +53,10 @@ jobs:
       WRT_CONFIG: IPQ60XX-WIFI-YES
       WRT_THEME: liquid
       WRT_NAME: OWRT
-      WRT_SSID: OWRT
-      WRT_WORD: '12345678'
+      WRT_SSID: JDC_AX6600_2.4G
+      WRT_WORD: '109109109'
       WRT_IP: 192.168.100.1
-      WRT_PW: 无
+      WRT_PW: '109109109'
       WRT_REPO: https://github.com/ones20250/immortalwrt_ipq.git
       WRT_BRANCH: main
       WRT_SOURCE: ones20250/immortalwrt_ipq
