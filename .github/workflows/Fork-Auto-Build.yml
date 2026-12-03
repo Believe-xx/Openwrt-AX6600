@@ -61,7 +61,7 @@ jobs:
       WRT_IP: 192.168.100.1
       WRT_PW: '109109109'
       WRT_REPO: https://github.com/ones20250/immortalwrt_ipq.git
-      WRT_BRANCH: main
+      WRT_BRANCH: owrt
       WRT_SOURCE: ones20250/immortalwrt_ipq
       WRT_CHECKOUT_REF: main
       WRT_PROFILE: PURE
