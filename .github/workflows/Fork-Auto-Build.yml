@@ -48,6 +48,9 @@ jobs:
     name: Build RE-CS-02 with custom services and Liquid theme
     needs: sync
     if: needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      actions: write
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       WRT_CONFIG: IPQ60XX-WIFI-YES
