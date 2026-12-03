@@ -46,6 +46,14 @@ fi
 
 # Only the personalized Fork Auto Build installs these first-boot settings.
 if [[ "${GITHUB_WORKFLOW:-}" == "Fork Auto Build" ]]; then
+	# Set the personalized image's default theme and LED configuration.
+	LUCI_CONFIG=./feeds/luci/modules/luci-base/root/etc/config/luci
+	LED_CONFIG=./package/emortal/luci-app-athena-led/root/etc/config/athena_led
+	sed -i "s|\(option mediaurlbase \).*|\1'/luci-static/liquid'|" "$LUCI_CONFIG" || exit 1
+	sed -i "s/^option enable '1'$/option enable '0'/" "$LED_CONFIG" || exit 1
+	grep -Fq "option mediaurlbase '/luci-static/liquid'" "$LUCI_CONFIG" || exit 1
+	grep -Fqx "option enable '0'" "$LED_CONFIG" || exit 1
+
 	if [[ -z "$WRT_PW" || "$WRT_PW" == "无" ]]; then
 		echo "The personalized build requires a root password" >&2
 		exit 1
@@ -58,6 +66,7 @@ if [[ "${GITHUB_WORKFLOW:-}" == "Fork Auto Build" ]]; then
 		cat "$GITHUB_WORKSPACE/Scripts/Athena-Defaults.sh"
 	} > ./files/etc/uci-defaults/99-athena-personal-defaults
 	chmod 0755 ./files/etc/uci-defaults/99-athena-personal-defaults
+	install -m 0755 "$GITHUB_WORKSPACE/Scripts/Athena-LED-Defaults.sh" ./files/etc/uci-defaults/99-athena-led-defaults
 fi
 
 CFG_FILE="./package/base-files/files/bin/config_generate"
