@@ -91,7 +91,6 @@ jobs:
         CONFIG_PACKAGE_kmod-nft-nat=y
         CONFIG_PACKAGE_kmod-nft-offload=y
         CONFIG_PACKAGE_kmod-nft-compat=y
-        CONFIG_PACKAGE_kmod-nft-fullcone=y
         CONFIG_PACKAGE_luci-app-ttyd=y
         CONFIG_PACKAGE_luci-app-wolplus=n
         CONFIG_PACKAGE_luci-app-wolultra=y
