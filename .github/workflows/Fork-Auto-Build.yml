@@ -5,16 +5,19 @@ on:
     # Check upstream daily at 06:17 China Standard Time (UTC+8).
     - cron: '17 22 * * *'
   workflow_dispatch:
+  push:
+    branches: [fix/athena-preserve-credentials]
 
 permissions:
   contents: write
 
 concurrency:
-  group: fork-auto-build
+  group: fork-auto-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     name: Sync upstream
     runs-on: ubuntu-latest
     outputs:
@@ -47,7 +50,7 @@ jobs:
   build:
     name: Build RE-CS-02 with custom services and Liquid theme
     needs: sync
-    if: needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    if: ${{ !cancelled() && ((github.ref != 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) || (needs.sync.result == 'success' && (needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'))) }}
     permissions:
       contents: write
       actions: write
@@ -59,14 +62,14 @@ jobs:
       WRT_SSID: JDC_AX6600_2.4G
       WRT_WORD: '109109109'
       WRT_IP: 192.168.100.1
-      WRT_PW: '109109109'
+      WRT_PW: '无' # Do not bake a root password into the personalized image.
       WRT_REPO: https://github.com/ones20250/immortalwrt_ipq.git
       WRT_BRANCH: owrt
       WRT_SOURCE: ones20250/immortalwrt_ipq
-      WRT_CHECKOUT_REF: main
+      WRT_CHECKOUT_REF: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
       WRT_PROFILE: PURE
       WRT_TEST: 'false'
-      # Manual builds upload an Actions artifact; scheduled builds publish a Release.
+      # Branch and manual builds upload an artifact; scheduled builds publish a Release.
       WRT_PUBLISH: ${{ github.event_name == 'schedule' && 'true' || 'false' }}
       # Existing Config files stay untouched; Settings.sh appends these at build time.
       WRT_PACKAGE: |

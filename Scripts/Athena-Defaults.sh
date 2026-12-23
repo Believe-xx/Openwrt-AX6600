@@ -1,10 +1,17 @@
 #!/bin/sh
-# Settings.sh prepends WIFI_PASSWORD and the hashed root password at build time.
+# Settings.sh prepends the factory Wi-Fi password at build time.
+
+# Keep this script for runtime; a build host cannot detect the device's radios.
+[ -z "${IPKG_INSTROOT:-}" ] || exit 1
 
 . /lib/functions.sh
 . /lib/functions/system.sh
 
 [ "$(board_name)" = "jdcloud,re-cs-02" ] || exit 0
+
+# boot records whether wireless config existed before wifi config ran.
+# A restored config must be left alone, including its SSIDs and radio settings.
+[ -f /tmp/.uci/athena-wireless-fresh ] || exit 0
 
 find_radios() {
 	local radio="$1" band path phy
@@ -54,7 +61,7 @@ configure_iface() {
 config_load wireless
 config_foreach find_radios wifi-device
 if [ -z "$RADIO_2G" ] || [ -z "$RADIO_5G" ]; then
-	logger -t athena-defaults 'Cannot identify the 2.4G and PCIe 5G radios; retry on next boot'
+	logger -t athena-defaults 'Cannot identify the 2.4G and PCIe 5G radios; skipping factory Wi-Fi settings'
 	exit 1
 fi
 
@@ -62,5 +69,4 @@ config_foreach configure_radio wifi-device
 config_foreach configure_iface wifi-iface
 uci commit wireless || exit 1
 
-sed -i "s|^root:[^:]*:|root:${ROOT_PASSWORD_HASH}:|" /etc/shadow || exit 1
 exit 0

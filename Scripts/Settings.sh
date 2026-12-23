@@ -104,16 +104,22 @@ if [[ "${GITHUB_WORKFLOW:-}" == "Fork Auto Build" ]]; then
 	grep -Fq "option mediaurlbase '/luci-static/liquid'" "$LUCI_CONFIG" || exit 1
 	grep -Fqx "option enable '0'" "$LED_CONFIG" || exit 1
 
-	if [[ -z "$WRT_PW" || "$WRT_PW" == "无" ]]; then
-		echo "The personalized build requires a root password" >&2
+	# The stock boot script generates wireless before it runs uci-defaults.
+	# Record absence before generation, not after it, to distinguish restored config.
+	BOOT_SCRIPT=./package/base-files/files/etc/init.d/boot
+	WIFI_CONFIG_LINE='^[[:space:]]*\[ -f /etc/board\.json \] && /sbin/wifi config$'
+	if [[ $(grep -c "$WIFI_CONFIG_LINE" "$BOOT_SCRIPT") != 1 ]]; then
+		echo "Could not locate the unique early wifi config call in $BOOT_SCRIPT" >&2
 		exit 1
 	fi
-	ROOT_PASSWORD_HASH=$(openssl passwd -6 "$WRT_PW") || exit 1
+	sed -i "s|$WIFI_CONFIG_LINE|\\trm -f /tmp/.uci/athena-wireless-fresh\\n\\tif [ ! -e /etc/config/wireless ] \&\& [ ! -L /etc/config/wireless ]; then\\n\\t\\ttouch /tmp/.uci/athena-wireless-fresh\\n\\tfi\\n&|" "$BOOT_SCRIPT" || exit 1
+
+	# Do not set or overwrite the root password from firmware defaults.
 	mkdir -p ./files/etc/uci-defaults
 	{
 		printf '#!/bin/sh\n'
-		printf 'WIFI_PASSWORD=%q\nROOT_PASSWORD_HASH=%q\n' "$WRT_WORD" "$ROOT_PASSWORD_HASH"
-		cat "$GITHUB_WORKSPACE/Scripts/Athena-Defaults.sh"
+		printf 'WIFI_PASSWORD=%q\n' "$WRT_WORD"
+		sed '1{/^#!/d;}' "$GITHUB_WORKSPACE/Scripts/Athena-Defaults.sh"
 	} > ./files/etc/uci-defaults/99-athena-personal-defaults
 	chmod 0755 ./files/etc/uci-defaults/99-athena-personal-defaults
 	install -m 0755 "$GITHUB_WORKSPACE/Scripts/Athena-LED-Defaults.sh" ./files/etc/uci-defaults/99-athena-led-defaults
