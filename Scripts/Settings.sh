@@ -99,9 +99,9 @@ if [[ "${GITHUB_WORKFLOW:-}" == "Fork Auto Build" ]]; then
 	# Set the personalized image's default theme and LED configuration.
 	LUCI_CONFIG=./feeds/luci/modules/luci-base/root/etc/config/luci
 	LED_CONFIG=./package/emortal/luci-app-athena-led/root/etc/config/athena_led
-	sed -i "s|\(option mediaurlbase \).*|\1'/luci-static/liquid'|" "$LUCI_CONFIG" || exit 1
+	sed -i "s|\(option mediaurlbase \).*|\1'/luci-static/maofan'|" "$LUCI_CONFIG" || exit 1
 	sed -i "s/^option enable '1'$/option enable '0'/" "$LED_CONFIG" || exit 1
-	grep -Fq "option mediaurlbase '/luci-static/liquid'" "$LUCI_CONFIG" || exit 1
+	grep -Fq "option mediaurlbase '/luci-static/maofan'" "$LUCI_CONFIG" || exit 1
 	grep -Fqx "option enable '0'" "$LED_CONFIG" || exit 1
 
 	# The stock boot script generates wireless before it runs uci-defaults.
