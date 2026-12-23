@@ -66,7 +66,7 @@ jobs:
       WRT_THEME: maofan
       WRT_NAME: OWRT
       WRT_SSID: JDC_AX6600_2.4G
-      WRT_WORD: ${{ secrets.WRT_WIFI_PASSWORD }}
+      WRT_WORD: ''
       WRT_IP: 192.168.100.1
       WRT_PW: '无' # Do not bake a root password into the personalized image.
       WRT_REPO: https://github.com/ones20250/immortalwrt_ipq.git
