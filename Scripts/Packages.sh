@@ -68,10 +68,31 @@ if [[ "${WRT_PROFILE^^}" != "PLUS" && "$WRT_PACKAGE" == *"CONFIG_PACKAGE_luci-ap
 	[ -f ./luci-app-wolultra/Makefile ] || { echo "luci-app-wolultra source missing" >&2; exit 1; }
 fi
 
-# Keep the requested Liquid theme on the current upstream commit for each build.
-if [[ "$WRT_PACKAGE" == *"CONFIG_PACKAGE_luci-theme-liquid=y"* ]]; then
-	UPDATE_PACKAGE "luci-theme-liquid" "zzsj0928/luci-theme-liquid" "main"
-	[ -f ./luci-theme-liquid/Makefile ] || { echo "luci-theme-liquid source missing" >&2; exit 1; }
+# Keep the requested Maofan theme and companion packages on the current upstream commit.
+if [[ "$WRT_PACKAGE" == *"CONFIG_PACKAGE_luci-theme-maofan=y"* ]]; then
+	for NAME in luci-theme-maofan luci-app-maofan maofan-data maofan-stun; do
+		FOUND_DIRS=$(find ../feeds/luci/ ../feeds/packages/ -maxdepth 3 -type d -iname "*$NAME*" 2>/dev/null)
+		if [ -n "$FOUND_DIRS" ]; then
+			while read -r DIR; do
+				rm -rf "$DIR"
+				echo "Delete directory: $DIR"
+			done <<< "$FOUND_DIRS"
+		fi
+		rm -rf "./$NAME"
+	done
+
+	TMP_MAOFAN=$(mktemp -d)
+	git clone --depth=1 --single-branch --branch main "https://github.com/huladabang/luci-theme-maofan.git" "$TMP_MAOFAN/repo"
+	PKG_COMMIT=$(git -C "$TMP_MAOFAN/repo" rev-parse --short HEAD 2>/dev/null || echo unknown)
+	if [ -n "$GITHUB_WORKSPACE" ]; then
+		echo "luci-theme-maofan huladabang/luci-theme-maofan main $PKG_COMMIT" >> "$GITHUB_WORKSPACE/package-versions.txt"
+	fi
+	cp -rf "$TMP_MAOFAN/repo/packages/"* ./
+	rm -rf "$TMP_MAOFAN"
+
+	for PKG in luci-theme-maofan luci-app-maofan maofan-data maofan-stun; do
+		[ -f "./$PKG/Makefile" ] || { echo "$PKG source missing" >&2; exit 1; }
+	done
 fi
 
 if [[ "${WRT_PROFILE^^}" == "PLUS" ]]; then
